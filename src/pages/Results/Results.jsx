@@ -34,9 +34,9 @@ export default function Results() {
       <section className="section results-stats">
         <div className="container results-stats__grid">
           {[
-            { value: '150+', label: 'Students Enrolled' },
-            { value: '50+', label: 'Selections' },
-            { value: '15+', label: 'Expert Faculty' },
+            { value: '1500+', label: 'Students Enrolled' },
+            { value: '250+', label: 'Selections' },
+            { value: '35+', label: 'Expert Faculty' },
             { value: '2021', label: 'Est. Year' },
           ].map((s) => (
             <div key={s.label} className="results-stat">

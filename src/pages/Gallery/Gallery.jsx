@@ -5,16 +5,8 @@ import './Gallery.css';
 import CtaSection from '../Home/sections/CtaSection';
 
 // ── Gallery image data ──
+// Order = display order: newest photos first, older ones at the end.
 const GALLERY_ITEMS = [
-  { id: 1,   src: '/gallery/classroom/4.jpg',         category: 'classroom' },
-  { id: 2,   src: '/gallery/classroom/2.jpeg',        category: 'classroom' },
-  { id: 3,   src: '/gallery/classroom/3.jpeg',        category: 'classroom' },
-  { id: 4,   src: '/gallery/classroom/1.jpeg',        category: 'classroom' },
-  { id: 444, src: '/gallery/classroom/444.jpeg',      category: 'classroom' },
-  { id: 445, src: '/gallery/classroom/445.jpeg',      category: 'classroom' },
-  { id: 446, src: '/gallery/classroom/446.jpeg',      category: 'classroom' },
-  { id: 447, src: '/gallery/classroom/447.jpeg',      category: 'classroom' },
-  { id: 448, src: '/gallery/classroom/448.jpeg',      category: 'classroom' },
   { id: 5,   src: '/gallery/newsandmedia/1.jpeg',     category: 'news' },
   { id: 6,   src: '/gallery/newsandmedia/2.jpeg',     category: 'news' },
   { id: 8,   src: '/gallery/newsandmedia/4.jpeg',     category: 'news' },
@@ -58,6 +50,17 @@ const GALLERY_ITEMS = [
   { id: 50,  src: '/gallery/achievements/20.jpeg',    category: 'achievements' },
   { id: 51,  src: '/gallery/achievements/21.jpeg',    category: 'achievements' },
   { id: 52,  src: '/gallery/achievements/22.jpeg',    category: 'achievements' },
+
+  // Older classroom photos — kept at the end
+  { id: 1,   src: '/gallery/classroom/4.jpg',         category: 'classroom' },
+  { id: 2,   src: '/gallery/classroom/2.jpeg',        category: 'classroom' },
+  { id: 3,   src: '/gallery/classroom/3.jpeg',        category: 'classroom' },
+  { id: 4,   src: '/gallery/classroom/1.jpeg',        category: 'classroom' },
+  { id: 444, src: '/gallery/classroom/444.jpeg',      category: 'classroom' },
+  { id: 445, src: '/gallery/classroom/445.jpeg',      category: 'classroom' },
+  { id: 446, src: '/gallery/classroom/446.jpeg',      category: 'classroom' },
+  { id: 447, src: '/gallery/classroom/447.jpeg',      category: 'classroom' },
+  { id: 448, src: '/gallery/classroom/448.jpeg',      category: 'classroom' },
 ];
 
 // ── Video data ──
