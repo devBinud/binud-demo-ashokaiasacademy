@@ -561,7 +561,6 @@ p {
 h2.about-notice__title,
 h2.courses__right-title,
 h2.founders-vision__title,
-h2.stands-out__title,
 h2.testimonials__title,
 h2.whyus__title,
 h1.page-hero__title {
@@ -679,7 +678,6 @@ strong,
 }
 
 /* Enforce consistent 3xl size for all major section titles */
-.stands-out__title,
 .testimonials__title,
 .popular-courses__title,
 .about-notice__title,

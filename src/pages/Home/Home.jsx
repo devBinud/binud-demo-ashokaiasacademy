@@ -5,7 +5,6 @@ import AboutNoticeSection from './sections/AboutNoticeSection';
 import CounsellingBanner from './sections/CounsellingBanner';
 import PopularCourses from './sections/PopularCourses';
 import TestimonialsSection from './sections/TestimonialsSection';
-import StandsOutSection from './sections/StandsOutSection';
 import CtaSection from './sections/CtaSection';
 
 export default function Home() {
@@ -21,7 +20,6 @@ export default function Home() {
       <CounsellingBanner />
       <PopularCourses />
       <TestimonialsSection />
-      <StandsOutSection />
       <CtaSection />
     </>
   );

@@ -52,7 +52,7 @@ export default function CounsellingBanner() {
         <StudentArt />
 
         <h2 className="cb__title">
-          Not sure where to <span>start?</span>
+          Why choose <span>Ashoka IAS Academy</span>
         </h2>
 
         <Link to="/contact" className="cb__btn">

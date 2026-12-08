@@ -1,69 +1,10 @@
 /* ============================================================
-   TESTIMONIALS — Professional Redesign
-   Dark navy background · White cards · Gold accent strip
+   TESTIMONIALS — plain page background · White cards
    ============================================================ */
 
 /* ── Section wrapper ── */
 .testimonials {
-  background: #0d1b35;
-  position: relative;
-  overflow: hidden;
-  padding-block: calc(var(--space-20) + 40px);
-}
-
-/* Curved Section Dividers (Filled with var(--color-bg-page) to blend background) */
-.testimonials__curve {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 80px;
-  z-index: 2;
-  pointer-events: none;
-}
-
-.testimonials__curve--top {
-  top: 0;
-}
-
-.testimonials__curve--bottom {
-  bottom: 0;
-}
-
-.testimonials__curve svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  fill: var(--color-bg-page);
-  stroke: var(--color-bg-page);
-  stroke-width: 2px;
-  shape-rendering: geometricPrecision;
-}
-
-.testimonials__curve svg path {
-  vector-effect: non-scaling-stroke;
-}
-
-/* Single soft glow — top right only, very restrained */
-.testimonials__glow-left {
-  display: none;
-}
-
-.testimonials__glow-right {
-  position: absolute;
-  top: -200px;
-  right: -200px;
-  width: 550px;
-  height: 550px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(211, 166, 44, 0.12) 0%, transparent 65%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-/* Ensure content is above background layers */
-.testimonials .container {
-  position: relative;
-  z-index: 1;
+  background: var(--color-bg-page);
 }
 
 /* ── Section Header ── */
@@ -94,7 +35,7 @@
   font-family: var(--font-heading);
   font-size: var(--text-3xl);
   font-weight: 600;
-  color: #ffffff;
+  color: var(--color-navy);
   line-height: 1.2;
 }
 
@@ -136,7 +77,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 3px solid rgba(255,255,255,0.1);
+  border: 3px solid rgba(13, 27, 53, 0.1);
   border-top-color: var(--color-gold);
   animation: tSpin 0.75s linear infinite;
 }
@@ -147,7 +88,7 @@
 
 .testimonials__loader span {
   font-size: var(--text-sm);
-  color: rgba(255,255,255,0.5);
+  color: #6b7280;
   font-weight: 500;
 }
 
@@ -158,7 +99,7 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-12);
-  color: rgba(255,255,255,0.4);
+  color: #9ca3af;
 }
 
 .testimonials__empty p {
@@ -179,7 +120,7 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
-  padding-block: var(--space-2);
+  padding-block: var(--space-2) var(--space-6);
   padding-inline: var(--space-1);
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -196,7 +137,7 @@
   padding: 32px;
   background: #fff;
   border-radius: 18px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 1px 2px rgba(13, 27, 53, 0.04), 0 10px 30px rgba(13, 27, 53, 0.07);
   cursor: pointer;
 
   flex: 0 0 calc(100% - 4px);
@@ -255,16 +196,6 @@
 @media (max-width: 640px) {
   .testimonial-card {
     padding: 24px 22px;
-  }
-}
-
-/* ── Mobile Responsive Curves ── */
-@media (max-width: 768px) {
-  .testimonials {
-    padding-block: calc(var(--space-12) + 15px);
-  }
-  .testimonials__curve {
-    height: 25px;
   }
 }
 

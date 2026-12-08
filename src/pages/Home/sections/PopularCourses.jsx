@@ -11,7 +11,6 @@ const COURSES = [
     title: 'Integrated Program for Class 11 & 12 Students',
     eligibility: 'Class 11 & 12 Students',
     duration: '2 Years',
-    batch: 'Enrolling Now',
     courseId: 'integrated-class-11-12',
   },
   {
@@ -21,7 +20,6 @@ const COURSES = [
     title: 'One Year Foundation Course',
     eligibility: 'Degree Students / Beginners',
     duration: '1 Year',
-    batch: '1st July 2026',
     courseId: 'one-year-foundation',
   },
   {
@@ -31,7 +29,6 @@ const COURSES = [
     title: '6-Month Pre-Foundation Course',
     eligibility: 'College Students / Beginners',
     duration: '6 Months',
-    batch: 'June 2026',
     courseId: 'pre-foundation',
   },
   {
@@ -41,7 +38,6 @@ const COURSES = [
     title: 'Crash Course Programme',
     eligibility: 'APSC / UPSC / SSC Aspirants',
     duration: '3–4 Months',
-    batch: 'Available Now',
     courseId: 'crash-course',
   },
   {
@@ -51,13 +47,9 @@ const COURSES = [
     title: 'Integrated Degree + Competitive Exam Coaching Programme',
     eligibility: 'APSC / UPSC / SSC Aspirants',
     duration: '36 Months',
-    batch: 'Available Now',
     courseId: 'integrated-degree-competitive-coaching-programme',
   },
 ];
-
-/* "Enrolling Now" / "Available Now" → admission open; otherwise it's a start date */
-const isOpenNow = (batch) => /now/i.test(batch);
 
 function Poster({ course }) {
   if (course.image) {
@@ -70,9 +62,7 @@ function Poster({ course }) {
       <span className="pc-poster__top">{top}</span>
       <strong className="pc-poster__main">{main}</strong>
       <span className="pc-poster__sub">{sub}</span>
-      <span className="pc-poster__ribbon">
-        {isOpenNow(course.batch) ? 'Admissions Open' : `Batch starts ${course.batch}`}
-      </span>
+      <span className="pc-poster__ribbon">Admission Open</span>
       <span className="pc-poster__mode">{course.mode}</span>
     </div>
   );
@@ -94,25 +84,10 @@ export default function PopularCourses() {
 
         <div className="popular-courses__grid">
           {COURSES.map((course) => (
-            <article key={course.title} className="pc-card">
+            <article key={course.title} className="pc-card" aria-label={course.title}>
               <Poster course={course} />
 
               <div className="pc-card__body">
-                <h3 className="pc-card__name">{course.title}</h3>
-
-                <p className="pc-card__info">
-                  For {course.eligibility}
-                  <span>Duration: {course.duration}</span>
-                </p>
-
-                <span className="pc-card__date">
-                  {isOpenNow(course.batch) ? (
-                    'Admission Open'
-                  ) : (
-                    <>Course Start Date: <strong>{course.batch}</strong></>
-                  )}
-                </span>
-
                 <div className="pc-card__actions">
                   <Link
                     to="/courses-all"
