@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import toppersImg from '../../../assets/images/hero/1.jpeg';
+import toppersImg from '../../../assets/images/hero/toppers_slider.jpeg';
 import collabImg from '../../../assets/images/hero/3.png';
 import kaushikImg from '../../../assets/images/hero/toppers/kaushik-kalita.png';
 import asimImg from '../../../assets/images/hero/toppers/asim-kr-mandol.png';
@@ -10,6 +10,7 @@ import './HeroSection.css';
    SLIDES — edit text / links here
    type 'duo'     → two people on the sides, headline in the middle
    type 'feature' → headline on the left, image card on the right
+   type 'banner'  → one full-width designed image (text is in the image)
    ============================================================ */
 const SLIDES = [
   {
@@ -28,14 +29,10 @@ const SLIDES = [
   },
   {
     id: 'results',
-    type: 'feature',
-    kicker: 'UPSC · APSC · Allied Exams',
-    titleTop: 'Our Toppers,',
-    titleHighlight: 'Our Pride',
-    sub: 'Trusted by 500+ aspirants across Assam and North-East India.',
-    cta: { label: 'View Our Results', to: '/results' },
+    type: 'banner',
+    to: '/results',
     image: toppersImg,
-    imageAlt: 'Ashoka IAS Academy toppers and rank holders',
+    imageAlt: 'Our Toppers, Our Pride: Ashoka IAS Academy rank holders in UPSC, APSC and allied exams',
   },
   {
     id: 'collaboration',
@@ -84,6 +81,18 @@ function Person({ person, side }) {
 
 function Slide({ slide, index }) {
   const eager = index === 0;
+  if (slide.type === 'banner') {
+    return (
+      <Link to={slide.to} className="hs__slide hs__slide--banner">
+        <img
+          src={slide.image}
+          alt={slide.imageAlt}
+          className="hs__banner-img"
+          loading={eager ? 'eager' : 'lazy'}
+        />
+      </Link>
+    );
+  }
   return (
     <div className={`hs__slide hs__slide--${slide.type}`}>
       {slide.type === 'duo' ? (
@@ -132,14 +141,56 @@ function Slide({ slide, index }) {
 }
 
 export default function HeroSection() {
-  const [current, setCurrent] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const touchX = useRef(null);
   const count = SLIDES.length;
 
-  const goTo = useCallback((i) => setCurrent(((i % count) + count) % count), [count]);
-  const next = useCallback(() => goTo(current + 1), [current, goTo]);
-  const prev = useCallback(() => goTo(current - 1), [current, goTo]);
+  /* Endless loop: the track is [last-clone, ...slides, first-clone].
+     `pos` is the track position (real slides are 1..count). When we land on a
+     clone we jump, without animation, to the matching real slide. */
+  const [pos, setPos] = useState(1);
+  const [animate, setAnimate] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const [dragX, setDragX] = useState(0);
+  const drag = useRef(null);        // { x, y, id, axis } while a pointer is down
+  const suppressClick = useRef(false);
+  const moving = useRef(false);     // true while a slide animation is running
+  const posRef = useRef(pos);
+  posRef.current = pos;
+
+  const current = (pos - 1 + count) % count;   // real slide index 0..count-1
+  const trackSlides = [SLIDES[count - 1], ...SLIDES, SLIDES[0]];
+
+  const step = useCallback((dir) => {
+    if (moving.current) return;
+    moving.current = true;
+    setAnimate(true);
+    setPos((p) => p + dir);
+  }, []);
+  const next = useCallback(() => step(1), [step]);
+  const prev = useCallback(() => step(-1), [step]);
+
+  /* After the slide animation: if we're on a clone, snap to the real slide */
+  const settle = useCallback(() => {
+    moving.current = false;
+    const p = posRef.current;
+    if (p >= count + 1 || p <= 0) {
+      setAnimate(false);
+      setPos(p <= 0 ? count : 1);
+    }
+  }, [count]);
+
+  /* Fallback in case transitionend never fires (e.g. background tab) */
+  useEffect(() => {
+    if (!moving.current) return undefined;
+    const t = setTimeout(settle, 900);
+    return () => clearTimeout(t);
+  }, [pos, settle]);
+
+  /* Turn animation back on the frame after an instant snap */
+  useEffect(() => {
+    if (animate) return undefined;
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setAnimate(true)));
+    return () => cancelAnimationFrame(id);
+  }, [animate]);
 
   /* Autoplay — restarts after every slide change, pauses on hover/focus */
   useEffect(() => {
@@ -148,14 +199,54 @@ export default function HeroSection() {
     if (reduce) return undefined;
     const t = setTimeout(next, SLIDE_DURATION);
     return () => clearTimeout(t);
-  }, [current, paused, next]);
+  }, [pos, paused, next]);
 
-  const onTouchStart = (e) => { touchX.current = e.touches[0].clientX; };
-  const onTouchEnd = (e) => {
-    if (touchX.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchX.current;
-    if (Math.abs(dx) > 40) (dx < 0 ? next : prev)();
-    touchX.current = null;
+  /* Swipe with mouse drag or finger — the slide follows the pointer */
+  const SWIPE_THRESHOLD = 50;
+
+  const onPointerDown = (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, axis: null };
+    suppressClick.current = false;
+  };
+
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.axis) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      d.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (d.axis === 'x') {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        setPaused(true);
+      }
+    }
+    if (d.axis !== 'x') return;
+    suppressClick.current = true;
+    setDragX(dx);
+  };
+
+  const endDrag = (e) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    if (d.axis === 'x') {
+      const dx = e.clientX - d.x;
+      if (Math.abs(dx) > SWIPE_THRESHOLD) (dx < 0 ? next : prev)();
+      if (e.pointerType !== 'mouse') setPaused(false);
+    }
+    setDragX(0);
+  };
+
+  /* A drag must not also count as a click on the banner link */
+  const onClickCapture = (e) => {
+    if (suppressClick.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      suppressClick.current = false;
+    }
   };
 
   const onKeyDown = (e) => {
@@ -174,45 +265,40 @@ export default function HeroSection() {
         onMouseLeave={() => setPaused(false)}
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
         onKeyDown={onKeyDown}
       >
-        <div className="hs__viewport">
-          <div className="hs__track" style={{ transform: `translateX(-${current * 100}%)` }}>
-            {SLIDES.map((slide, i) => (
+        <div
+          className={`hs__viewport${dragX !== 0 ? ' hs__viewport--dragging' : ''}${animate ? '' : ' hs__viewport--instant'}`}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onClickCapture={onClickCapture}
+          onDragStart={(e) => e.preventDefault()}
+        >
+          <div
+            className="hs__track"
+            style={{ transform: `translateX(calc(-${pos * 100}% + ${dragX}px))` }}
+            onTransitionEnd={(e) => { if (e.target === e.currentTarget) settle(); }}
+          >
+            {trackSlides.map((slide, t) => {
+              const isClone = t === 0 || t === count + 1;
+              const i = t - 1;
+              const active = !isClone && i === current;
+              return (
               <div
-                key={slide.id}
+                key={isClone ? `${slide.id}-clone-${t}` : slide.id}
                 className="hs__frame"
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${i + 1} of ${count}`}
-                aria-hidden={i !== current}
-                inert={i !== current}
+                role={isClone ? undefined : 'group'}
+                aria-roledescription={isClone ? undefined : 'slide'}
+                aria-label={isClone ? undefined : `${i + 1} of ${count}`}
+                aria-hidden={!active}
+                inert={!active}
               >
-                <Slide slide={slide} index={i} />
+                <Slide slide={slide} index={isClone ? -1 : i} />
               </div>
-            ))}
-          </div>
-
-          <button type="button" className="hs__arrow hs__arrow--prev" onClick={prev} aria-label="Previous slide">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
-          </button>
-          <button type="button" className="hs__arrow hs__arrow--next" onClick={next} aria-label="Next slide">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
-          </button>
-
-          <div className="hs__dots">
-            {SLIDES.map((s, i) => (
-              <button
-                key={s.id}
-                type="button"
-                className={`hs__dot${i === current ? ' hs__dot--active' : ''}`}
-                onClick={() => goTo(i)}
-                aria-label={`Go to slide ${i + 1}`}
-                aria-current={i === current}
-              />
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

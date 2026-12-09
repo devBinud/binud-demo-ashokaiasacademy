@@ -3,10 +3,24 @@ import SEO from '../../components/common/SEO';
 import PageHeader from '../../components/common/PageHeader';
 import './Gallery.css';
 import CtaSection from '../Home/sections/CtaSection';
+import newp1 from '../../assets/images/gallery/newp/newp1.jpeg';
+import newp2 from '../../assets/images/gallery/newp/newp2.jpeg';
+import newp3 from '../../assets/images/gallery/newp/newp3.jpg';
+import newp4 from '../../assets/images/gallery/newp/newp4.jpeg';
+import newp5 from '../../assets/images/gallery/newp/newp5.jpeg';
+import newp6 from '../../assets/images/gallery/newp/newp6.jpg';
 
 // ── Gallery image data ──
 // Order = display order: newest photos first, older ones at the end.
 const GALLERY_ITEMS = [
+  // Latest photos — shown first
+  { id: 'newp1', src: newp1,                       category: 'events' },
+  { id: 'newp2', src: newp2,                       category: 'events' },
+  { id: 'newp3', src: newp3,                       category: 'events' },
+  { id: 'newp4', src: newp4,                       category: 'events' },
+  { id: 'newp5', src: newp5,                       category: 'events' },
+  { id: 'newp6', src: newp6,                       category: 'events' },
+
   { id: 5,   src: '/gallery/newsandmedia/1.jpeg',     category: 'news' },
   { id: 6,   src: '/gallery/newsandmedia/2.jpeg',     category: 'news' },
   { id: 8,   src: '/gallery/newsandmedia/4.jpeg',     category: 'news' },
@@ -86,12 +100,12 @@ const VIDEO_ITEMS = [
 ];
 
 const TABS = [
-  { id: 'all',          label: 'All',          icon: 'fa-solid fa-border-all' },
-  { id: 'classroom',    label: 'Classroom',    icon: 'fa-solid fa-chalkboard-user' },
-  { id: 'news',         label: 'News & Media', icon: 'fa-solid fa-newspaper' },
-  { id: 'events',       label: 'Events',       icon: 'fa-solid fa-calendar-check' },
-  { id: 'achievements', label: 'Achievements', icon: 'fa-solid fa-trophy' },
-  { id: 'videos',       label: 'Videos',       icon: 'fa-solid fa-circle-play' },
+  { id: 'all',          label: 'All' },
+  { id: 'classroom',    label: 'Classroom' },
+  { id: 'news',         label: 'News & Media' },
+  { id: 'events',       label: 'Events' },
+  { id: 'achievements', label: 'Achievements' },
+  { id: 'videos',       label: 'Videos' },
 ];
 
 const CATEGORY_LABEL = Object.fromEntries(TABS.map((t) => [t.id, t.label]));
@@ -152,7 +166,6 @@ function GalleryImage({ item, index, onClick }) {
         </span>
       )}
       <span className="gallery-item__overlay">
-        <span className="gallery-item__tag">{label}</span>
         <span className="gallery-item__zoom"><i className="fa-solid fa-expand" aria-hidden="true" /></span>
       </span>
     </button>
@@ -325,12 +338,6 @@ export default function Gallery() {
     return () => { document.body.style.overflow = ''; };
   }, [lightboxItem, videoModal]);
 
-  const getCount = (tabId) => {
-    if (tabId === 'all')    return GALLERY_ITEMS.length;
-    if (tabId === 'videos') return VIDEO_ITEMS.length;
-    return GALLERY_ITEMS.filter(i => i.category === tabId).length;
-  };
-
   return (
     <div className="gallery-page">
       <SEO
@@ -349,16 +356,6 @@ export default function Gallery() {
       <section className="gallery-main">
         <div className="container">
 
-          <div className="gallery-head">
-            <div>
-              <h2 className="gallery-title">Life at the <span>Academy</span></h2>
-            </div>
-            <p className="gallery-intro">
-              Classroom sessions, seminars, topper talks and celebrations from our journey
-              since 2021.
-            </p>
-          </div>
-
           {/* Tabs */}
           <div className="gallery-tabs" role="tablist" aria-label="Gallery categories">
             {TABS.map(tab => (
@@ -370,9 +367,7 @@ export default function Gallery() {
                 className={`gallery-tab${activeTab === tab.id ? ' gallery-tab--active' : ''}`}
                 onClick={() => changeTab(tab.id)}
               >
-                <i className={tab.icon} aria-hidden="true" />
                 {tab.label}
-                <span className="gallery-tab__count">{getCount(tab.id)}</span>
               </button>
             ))}
           </div>

@@ -1,5 +1,10 @@
 import { Link } from 'react-router-dom';
 import './PopularCourses.css';
+import course1Img from '../../../assets/images/courses/courses1.jpeg';
+import course2Img from '../../../assets/images/courses/courses2.jpeg';
+import course3Img from '../../../assets/images/courses/courses3.jpeg';
+import course4Img from '../../../assets/images/courses/courses4.jpeg';
+import course5Img from '../../../assets/images/courses/courses5.jpeg';
 
 /* Each card shows a poster on top. Add `image: someImport` to a course to use a
    real poster instead of the built-in navy/gold one. */
@@ -12,6 +17,7 @@ const COURSES = [
     eligibility: 'Class 11 & 12 Students',
     duration: '2 Years',
     courseId: 'integrated-class-11-12',
+    image: course1Img,
   },
   {
     poster: { top: 'One Year', main: 'Foundation', sub: 'UPSC & APSC Preparation' },
@@ -21,6 +27,7 @@ const COURSES = [
     eligibility: 'Degree Students / Beginners',
     duration: '1 Year',
     courseId: 'one-year-foundation',
+    image: course2Img,
   },
   {
     poster: { top: '6-Month', main: 'Pre-Foundation', sub: 'Build Strong Basics Early' },
@@ -30,6 +37,7 @@ const COURSES = [
     eligibility: 'College Students / Beginners',
     duration: '6 Months',
     courseId: 'pre-foundation',
+    image: course3Img,
   },
   {
     poster: { top: 'Exam Ready', main: 'Crash Course', sub: 'APSC · UPSC · SSC' },
@@ -39,6 +47,7 @@ const COURSES = [
     eligibility: 'APSC / UPSC / SSC Aspirants',
     duration: '3–4 Months',
     courseId: 'crash-course',
+    image: course4Img,
   },
   {
     poster: { top: 'Integrated', main: 'Degree + Coaching', sub: 'Graduation with Exam Preparation' },
@@ -48,6 +57,7 @@ const COURSES = [
     eligibility: 'APSC / UPSC / SSC Aspirants',
     duration: '36 Months',
     courseId: 'integrated-degree-competitive-coaching-programme',
+    image: course5Img,
   },
 ];
 

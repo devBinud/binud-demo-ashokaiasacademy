@@ -17,6 +17,10 @@
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  cursor: grab;
+  touch-action: pan-y;      /* vertical page scroll stays native, sideways = swipe */
+  user-select: none;
+  -webkit-user-select: none;
   color: #fff;
   background:
     radial-gradient(55% 85% at 50% 38%, rgba(92, 128, 196, 0.55) 0%, rgba(92, 128, 196, 0) 70%),
@@ -46,10 +50,26 @@
   will-change: transform;
 }
 
+/* While dragging, the slide follows the pointer with no easing */
+.hs__viewport--dragging {
+  cursor: grabbing;
+}
+
+.hs__viewport--dragging .hs__track,
+.hs__viewport--instant .hs__track {
+  transition: none;
+}
+
+.hs__viewport img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
 .hs__frame {
   flex: 0 0 100%;
   min-width: 0;
   display: flex;
+  align-items: stretch;
 }
 
 .hs__slide {
@@ -58,6 +78,22 @@
   display: grid;
   align-content: center;
   padding: 2.4cqw 2cqw 3.8cqw;
+}
+
+/* Full-width designed banner — keeps the image's own 1280×450 shape so nothing
+   is cropped; the other slides stretch to the same height. */
+.hs__slide--banner {
+  display: block;
+  aspect-ratio: 1280 / 450;
+  padding: 0;
+  align-self: center;
+}
+
+.hs__banner-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 /* ── Shared type ── */
@@ -274,78 +310,17 @@
   box-shadow: 0 1.5cqw 3.5cqw rgba(0, 0, 30, 0.5);
 }
 
-/* ── Arrows (appear on hover) ── */
-.hs__arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 4;
-  width: max(38px, 2.8cqw);
-  height: max(38px, 2.8cqw);
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(-50%);
-  backdrop-filter: blur(4px);
-  transition: opacity 0.2s ease, background 0.2s ease;
-}
-
-.hs__arrow svg {
-  width: 45%;
-  height: 45%;
-}
-
-.hs__arrow--prev { left: 1.2cqw; }
-.hs__arrow--next { right: 1.2cqw; }
-
-.hs:hover .hs__arrow,
-.hs__arrow:focus-visible {
-  opacity: 1;
-}
-
-.hs__arrow:hover {
-  background: rgba(255, 255, 255, 0.25);
-}
-
-/* ── Dots (white pill = active) ── */
-.hs__dots {
-  position: absolute;
-  bottom: var(--hs-overlap);
-  margin-bottom: 0.9cqw; /* (no calc: the minifier can't parse cqw inside calc) */
-  left: 50%;
-  z-index: 4;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 0.55cqw;
-}
-
-.hs__dot {
-  width: max(8px, 0.55cqw);
-  height: max(8px, 0.55cqw);
-  padding: 0;
-  border: none;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.5);
-  cursor: pointer;
-  transition: width 0.3s ease, background 0.3s ease;
-}
-
-.hs__dot--active {
-  width: max(26px, 2cqw);
-  background: #fff;
-}
-
 /* ── Phones / narrow screens ── */
 @container (max-width: 699px) {
   .hs__slide {
     aspect-ratio: auto;
     padding: 9cqw 5cqw 16cqw;
     row-gap: 4.5cqw;
+  }
+
+  .hs__slide--banner {
+    aspect-ratio: 1280 / 450;
+    padding: 0;
   }
 
   .hs__kicker {
@@ -444,15 +419,6 @@
     border-width: 1cqw;
     border-radius: 3cqw;
     transform: none;
-  }
-
-  .hs__arrow {
-    display: none;
-  }
-
-  .hs__dots {
-    margin-bottom: 3cqw;
-    gap: 1.6cqw;
   }
 }
 
