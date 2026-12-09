@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import toppersImg from '../../../assets/images/hero/toppers_slider.jpeg';
 import collabImg from '../../../assets/images/hero/3.png';
@@ -156,6 +156,31 @@ export default function HeroSection() {
   const posRef = useRef(pos);
   posRef.current = pos;
 
+  /* Phones: the slider takes the height of the slide on screen, so the short
+     banner doesn't sit in the middle of a tall box. Desktop keeps one height. */
+  const MOBILE_MAX = 699;
+  const viewportRef = useRef(null);
+  const frameRefs = useRef([]);
+  const [height, setHeight] = useState(null);
+
+  const measure = useCallback(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+    if (vp.clientWidth > MOBILE_MAX) { setHeight(null); return; }
+    const frame = frameRefs.current[posRef.current];
+    if (frame) setHeight(frame.offsetHeight);
+  }, []);
+
+  useLayoutEffect(() => { measure(); }, [pos, measure]);
+
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(() => measure());
+    if (viewportRef.current) ro.observe(viewportRef.current);
+    frameRefs.current.forEach((f) => f && ro.observe(f));
+    return () => ro.disconnect();
+  }, [measure]);
+
   const current = (pos - 1 + count) % count;   // real slide index 0..count-1
   const trackSlides = [SLIDES[count - 1], ...SLIDES, SLIDES[0]];
 
@@ -268,6 +293,8 @@ export default function HeroSection() {
         onKeyDown={onKeyDown}
       >
         <div
+          ref={viewportRef}
+          style={height ? { height } : undefined}
           className={`hs__viewport${dragX !== 0 ? ' hs__viewport--dragging' : ''}${animate ? '' : ' hs__viewport--instant'}`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -288,6 +315,7 @@ export default function HeroSection() {
               return (
               <div
                 key={isClone ? `${slide.id}-clone-${t}` : slide.id}
+                ref={(el) => { frameRefs.current[t] = el; }}
                 className="hs__frame"
                 role={isClone ? undefined : 'group'}
                 aria-roledescription={isClone ? undefined : 'slide'}

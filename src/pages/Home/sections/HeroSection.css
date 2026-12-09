@@ -312,6 +312,17 @@
 
 /* ── Phones / narrow screens ── */
 @container (max-width: 699px) {
+  /* Each slide keeps its own height; the viewport height follows the
+     active slide (set from JS) and eases between them. */
+  .hs__viewport {
+    transition: height 0.45s ease;
+  }
+
+  .hs__track,
+  .hs__frame {
+    align-items: flex-start;
+  }
+
   .hs__slide {
     aspect-ratio: auto;
     padding: 9cqw 5cqw 16cqw;
