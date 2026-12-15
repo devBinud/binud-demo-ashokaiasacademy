@@ -51,7 +51,6 @@ export default function Topbar() {
                 </a>
               ))}
             </div>
-            <Link to="/signup" className="topbar__login">Login/Sign up</Link>
           </div>
         </div>
       </div>

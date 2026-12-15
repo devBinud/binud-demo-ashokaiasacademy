@@ -16,6 +16,10 @@ import AdminTestimonials from '../admin/pages/AdminTestimonials';
 import AdminQueries from '../admin/pages/AdminQueries';
 import AdminDPP from '../admin/pages/AdminDPP';
 import AdminStudyMaterialLeads from '../admin/pages/AdminStudyMaterialLeads';
+import AdminBlog from '../admin/pages/AdminBlog';
+import AdminBlogEditor from '../admin/pages/AdminBlogEditor';
+import AdminBlogCategories from '../admin/pages/AdminBlogCategories';
+import AdminBlogLeads from '../admin/pages/AdminBlogLeads';
 import AdminGuard from '../admin/guards/AdminGuard';
 import FoundationOne from '../pages/Courses/FoundationOne/FoundationOne';
 import FoundationTwo from '../pages/Courses/FoundationTwo/FoundationTwo';
@@ -42,7 +46,6 @@ import APSCTestSeries from '../pages/StudyMaterial/APSCTestSeries/APSCTestSeries
 import UPSCGuide from '../pages/UPSCGuide/UPSCGuide';
 import FoundersVision from '../pages/FoundersVision/FoundersVision';
 import YouTubeLectures from '../pages/YouTubeLectures/YouTubeLectures';
-import Auth from '../pages/Auth/Auth';
 import Blog from '../pages/Blog/Blog';
 import BlogPost from '../pages/Blog/BlogPost';
 
@@ -86,8 +89,6 @@ const router = createBrowserRouter([
       { path: 'upsc-guide', element: <UPSCGuide /> },
       { path: 'blog', element: <Blog /> },
       { path: 'blog/:slug', element: <BlogPost /> },
-      { path: 'login', element: <Auth initialMode="login" /> },
-      { path: 'signup', element: <Auth initialMode="signup" /> },
       { path: '*', element: <NotFound /> },
     ],
   },
@@ -106,6 +107,11 @@ const router = createBrowserRouter([
       { path: 'testimonials', element: <AdminTestimonials /> },
       { path: 'dpp',          element: <AdminDPP /> },
       { path: 'study-material-leads', element: <AdminStudyMaterialLeads /> },
+      { path: 'blog',         element: <AdminBlog /> },
+      { path: 'blog/new',     element: <AdminBlogEditor key="new" /> },
+      { path: 'blog/:id',     element: <AdminBlogEditor key="edit" /> },
+      { path: 'blog-categories', element: <AdminBlogCategories /> },
+      { path: 'blog-leads',   element: <AdminBlogLeads /> },
     ],
   },
 ]);

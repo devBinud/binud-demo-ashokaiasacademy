@@ -9,10 +9,8 @@ export default function AdminGuard({ children }) {
     return <Loader fullscreen text="Authenticating..." />;
   }
 
-  if (!user) return <Navigate to="/admin/login" replace />;
-
-  // Signed in, but not an admin (e.g. a student account) → student portal
-  if (!isAdmin) return <Navigate to="/login" replace />;
+  // Not signed in, or signed in with an account that isn't an admin
+  if (!user || !isAdmin) return <Navigate to="/admin/login" replace />;
 
   return children;
 }

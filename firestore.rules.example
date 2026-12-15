@@ -1,9 +1,9 @@
 // ============================================================
 // SUGGESTED Firestore security rules for Ashoka IAS Academy
 //
-// Why: students can now create accounts. Rules that only check
-// "request.auth != null" would let ANY student read enquiries,
-// leads and queries. These rules allow that only for admins.
+// Why: rules that only check "request.auth != null" would let ANY
+// signed-in Firebase account read enquiries, leads and queries.
+// These rules allow that only for admins.
 //
 // How to use:
 //  1. Put the SAME admin email(s) you listed in src/config.js below.
@@ -17,7 +17,7 @@ service cloud.firestore {
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email in [
-          // 'your-admin-email@example.com'
+          'ashokaias.data@gmail.com'
         ];
     }
 
@@ -31,11 +31,10 @@ service cloud.firestore {
     match /testimonials/{id} { allow read: if true; allow write: if isAdmin(); }
     match /dpps/{id}         { allow read: if true; allow write: if isAdmin(); }
 
-    // Student profiles: each student manages only their own; admins can read all
-    match /students/{uid} {
-      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
-      allow create, update: if request.auth != null && request.auth.uid == uid;
-      allow delete: if isAdmin();
+    // Blog: visitors can read PUBLISHED posts only; drafts and all writes are admin-only
+    match /blogs/{id} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
     }
 
     // Everything else: admins only

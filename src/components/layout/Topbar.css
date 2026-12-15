@@ -138,26 +138,6 @@
   opacity: 0.8;
 }
 
-/* ── Login/Sign up (static on hover: colour change only, no movement) ── */
-.topbar__login {
-  display: inline-flex;
-  align-items: center;
-  color: #fff;
-  text-decoration: none;
-  font-size: 0.9rem;
-  font-weight: 500;
-  padding: 3px 15px;
-  border: 1px solid #fff;
-  border-radius: 50px;
-  white-space: nowrap;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.topbar__login:hover {
-  background: #fff;
-  color: var(--nav-indigo);
-}
-
 /* ── Responsive ── */
 @media (max-width: 900px) {
   .topbar__contact-item--email {
@@ -184,11 +164,6 @@
   .topbar__enroll {
     font-size: 0.74rem;
     padding: 6px 12px;
-  }
-
-  .topbar__login {
-    font-size: 0.78rem;
-    padding: 3px 10px;
   }
 
   .topbar__right {

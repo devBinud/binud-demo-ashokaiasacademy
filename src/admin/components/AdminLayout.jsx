@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { LayoutDashboard, Inbox, Star, CircleUser, LogOut, Menu, MessageSquare, FileText, Download } from 'lucide-react';
+import { LayoutDashboard, Inbox, Star, CircleUser, LogOut, Menu, MessageSquare, FileText, Download, Newspaper, Tags, SquarePen, PhoneCall } from 'lucide-react';
 import logo from '../../assets/images/logo.png';
 import './AdminLayout.css';
 
@@ -14,9 +14,23 @@ const NAV = [
   { to: '/admin/study-material-leads', icon: <Download size={16} strokeWidth={1.8} />, label: 'Prelims Notes Leads' },
 ];
 
+// "View All Blogs" also stays active while editing a post (/admin/blog/:id), but not on /admin/blog/new
+const BLOG_NAV = [
+  { to: '/admin/blog-categories', icon: <Tags size={16} strokeWidth={1.8} />, label: 'Blog Categories' },
+  { to: '/admin/blog/new', icon: <SquarePen size={16} strokeWidth={1.8} />, label: 'Add New Blog' },
+  {
+    to: '/admin/blog',
+    icon: <Newspaper size={16} strokeWidth={1.8} />,
+    label: 'View All Blogs',
+    match: (path) => path === '/admin/blog' || (path.startsWith('/admin/blog/') && path !== '/admin/blog/new'),
+  },
+  { to: '/admin/blog-leads', icon: <PhoneCall size={16} strokeWidth={1.8} />, label: 'Blog Leads' },
+];
+
 export default function AdminLayout() {
   const { logout, user } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const handleLogout = async () => {
@@ -47,6 +61,23 @@ export default function AdminLayout() {
               <span>{item.label}</span>
             </NavLink>
           ))}
+
+          <p className="admin-sidebar__heading">Blogs</p>
+          {BLOG_NAV.map((item) => {
+            const active = item.match ? item.match(pathname) : pathname === item.to;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end
+                className={`admin-sidebar__link${active ? ' admin-sidebar__link--active' : ''}`}
+                onClick={() => setSidebarOpen(false)}
+              >
+                {item.icon}
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
         </nav>
 
         <div className="admin-sidebar__footer">
