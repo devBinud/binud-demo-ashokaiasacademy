@@ -103,23 +103,30 @@ export async function deletePost(id) {
    One view per browser per post every 24 hours, so refreshes don't inflate it. */
 const VIEW_WINDOW_MS = 24 * 60 * 60 * 1000;
 
+const viewsInFlight = new Set();
+
 export async function recordView(postId) {
   const key = `blog_viewed_${postId}`;
+  if (viewsInFlight.has(postId)) return;
   try {
     const last = Number(localStorage.getItem(key) || 0);
     if (Date.now() - last < VIEW_WINDOW_MS) return;
-    localStorage.setItem(key, String(Date.now()));
   } catch {
     /* storage blocked (private mode) — still count */
   }
+  viewsInFlight.add(postId);
   try {
     await setDoc(
       doc(db, VIEWS_COL, postId),
       { count: increment(1), lastViewedAt: serverTimestamp() },
       { merge: true }
     );
+    // Mark as counted only after the view was really saved
+    try { localStorage.setItem(key, String(Date.now())); } catch { /* storage blocked */ }
   } catch (err) {
     console.warn('Could not record blog view:', err);
+  } finally {
+    viewsInFlight.delete(postId);
   }
 }
 
