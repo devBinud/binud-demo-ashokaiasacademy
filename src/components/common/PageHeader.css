@@ -56,12 +56,38 @@
   flex-shrink: 0;
 }
 
+/* Blog banner: taller, logo + title centred */
 .page-banner--blog .page-banner__inner {
-  padding-block: 36px 34px;
+  padding-block: 64px;
+}
+
+.page-banner--blog .page-banner__head {
+  flex-direction: column; /* logo on top, title below */
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.page-banner--blog .page-banner__logo {
+  height: 64px;
 }
 
 .page-banner--blog .page-banner__title {
   margin: 0;
+}
+
+@media (max-width: 640px) {
+  .page-banner--blog .page-banner__inner {
+    padding-block: 36px;
+  }
+
+  .page-banner--blog .page-banner__head {
+    gap: 10px;
+  }
+
+  .page-banner--blog .page-banner__logo {
+    height: 48px;
+  }
 }
 
 /* ── Breadcrumb ── */
