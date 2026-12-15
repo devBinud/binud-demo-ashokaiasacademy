@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Pencil, Trash2, Eye } from 'lucide-react';
 import Loader from '../../components/ui/Loader';
-import { getAllPosts, deletePost, formatDate, postTime } from '../../services/blog';
+import { getAllPosts, deletePost, formatDate, postTime, getViewCounts } from '../../services/blog';
 import { cldUrl } from '../../services/cloudinary';
 import './AdminEnquiries.css';
 import './AdminBlog.css';
@@ -18,8 +18,13 @@ export default function AdminBlog() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('all');
+  const [views, setViews] = useState({}); // { postId: count }
 
   useEffect(() => {
+    getViewCounts()
+      .then(setViews)
+      .catch((err) => console.warn('Could not load view counts:', err));
+
     getAllPosts()
       .then(setPosts)
       .catch((err) => {
@@ -41,6 +46,7 @@ export default function AdminBlog() {
   };
 
   const shown = tab === 'all' ? posts : posts.filter((p) => p.status === tab);
+  const totalViews = posts.reduce((sum, p) => sum + (views[p.id] || 0), 0);
   const count = (key) => (key === 'all' ? posts.length : posts.filter((p) => p.status === key).length);
 
   return (
@@ -68,6 +74,9 @@ export default function AdminBlog() {
             </button>
           ))}
         </div>
+        <div className="admin-blog__total">
+          Total views: <strong>{totalViews.toLocaleString('en-IN')}</strong>
+        </div>
       </div>
 
       <div className="admin-card">
@@ -89,6 +98,7 @@ export default function AdminBlog() {
                   <th>Title</th>
                   <th>Category</th>
                   <th>Status</th>
+                  <th>Views</th>
                   <th>Date</th>
                   <th>Actions</th>
                 </tr>
@@ -114,6 +124,7 @@ export default function AdminBlog() {
                         {p.status === 'published' ? 'Published' : 'Draft'}
                       </span>
                     </td>
+                    <td className="admin-blog__views">{(views[p.id] || 0).toLocaleString('en-IN')}</td>
                     <td className="admin-table__date">{formatDate(postTime(p)) || '—'}</td>
                     <td>
                       <div className="admin-table__actions">

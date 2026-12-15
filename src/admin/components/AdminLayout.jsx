@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { LayoutDashboard, Inbox, Star, CircleUser, LogOut, Menu, MessageSquare, FileText, Download, Newspaper, Tags, SquarePen, PhoneCall } from 'lucide-react';
+import { LayoutDashboard, Inbox, Star, CircleUser, LogOut, Menu, MessageSquare, FileText, Download, Newspaper, Tags, SquarePen, PhoneCall, MessagesSquare } from 'lucide-react';
 import logo from '../../assets/images/logo.png';
 import './AdminLayout.css';
 
@@ -25,6 +25,7 @@ const BLOG_NAV = [
     match: (path) => path === '/admin/blog' || (path.startsWith('/admin/blog/') && path !== '/admin/blog/new'),
   },
   { to: '/admin/blog-leads', icon: <PhoneCall size={16} strokeWidth={1.8} />, label: 'Blog Leads' },
+  { to: '/admin/blog-comments', icon: <MessagesSquare size={16} strokeWidth={1.8} />, label: 'Blog Comments' },
 ];
 
 export default function AdminLayout() {

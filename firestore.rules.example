@@ -37,6 +37,38 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Blog view counter: visitors may only add +1 to a post's count; only admins can read it
+    match /blog_views/{postId} {
+      allow read, delete: if isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['count', 'lastViewedAt'])
+        && request.resource.data.count == 1
+        && request.resource.data.lastViewedAt == request.time;
+      allow update: if request.resource.data.keys().hasOnly(['count', 'lastViewedAt'])
+        && request.resource.data.count == resource.data.count + 1
+        && request.resource.data.lastViewedAt == request.time;
+    }
+
+    // Blog comments: anyone can submit (always "pending"); visitors only see APPROVED ones.
+    // The commenter's email lives in a separate admin-only collection so it is never public.
+    match /blog_comments/{id} {
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow create: if request.resource.data.keys().hasOnly(['postId', 'postSlug', 'postTitle', 'name', 'comment', 'status', 'createdAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() > 0 && request.resource.data.comment.size() <= 2000
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+    match /blog_comment_emails/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['email', 'createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 120
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
     // Everything else: admins only
     match /{document=**} { allow read, write: if isAdmin(); }
   }

@@ -43,6 +43,27 @@
   color: var(--nav-indigo, #273c68);
 }
 
+/* Logo + title row (logo is optional) */
+.page-banner__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.page-banner__logo {
+  height: 56px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.page-banner--blog .page-banner__inner {
+  padding-block: 36px 34px;
+}
+
+.page-banner--blog .page-banner__title {
+  margin: 0;
+}
+
 /* ── Breadcrumb ── */
 .page-breadcrumb ol {
   display: flex;
@@ -105,6 +126,14 @@
 
   .page-breadcrumb ol {
     font-size: 0.82rem;
+  }
+
+  .page-banner__head {
+    gap: 12px;
+  }
+
+  .page-banner__logo {
+    height: 42px;
   }
 
   .page-breadcrumb__current {

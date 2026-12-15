@@ -21,17 +21,21 @@ const HomeIcon = () => (
   </svg>
 );
 
-export default function PageHeader({ title, highlight, breadcrumbs = [] }) {
+/* `logo` shows an image before the title; `className` adds a page-specific style (e.g. page-banner--blog). */
+export default function PageHeader({ title, highlight, breadcrumbs = [], logo, className = '' }) {
   const [lead, accent] = splitTitle(title, highlight);
 
   return (
-    <section className="page-banner" style={{ '--page-banner-bg': `url(${bannerBg})` }}>
+    <section className={`page-banner${className ? ` ${className}` : ''}`} style={{ '--page-banner-bg': `url(${bannerBg})` }}>
       <div className="container page-banner__inner">
-        <h1 className="page-banner__title">
-          {lead}
-          {lead && accent && ' '}
-          {accent && <span>{accent}</span>}
-        </h1>
+        <div className="page-banner__head">
+          {logo && <img src={logo} alt="" className="page-banner__logo" />}
+          <h1 className="page-banner__title">
+            {lead}
+            {lead && accent && ' '}
+            {accent && <span>{accent}</span>}
+          </h1>
+        </div>
 
         {breadcrumbs.length > 0 && (
           <nav className="page-breadcrumb" aria-label="Breadcrumb">

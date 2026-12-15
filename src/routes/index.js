@@ -20,6 +20,7 @@ import AdminBlog from '../admin/pages/AdminBlog';
 import AdminBlogEditor from '../admin/pages/AdminBlogEditor';
 import AdminBlogCategories from '../admin/pages/AdminBlogCategories';
 import AdminBlogLeads from '../admin/pages/AdminBlogLeads';
+import AdminBlogComments from '../admin/pages/AdminBlogComments';
 import AdminGuard from '../admin/guards/AdminGuard';
 import FoundationOne from '../pages/Courses/FoundationOne/FoundationOne';
 import FoundationTwo from '../pages/Courses/FoundationTwo/FoundationTwo';
@@ -112,6 +113,7 @@ const router = createBrowserRouter([
       { path: 'blog/:id',     element: <AdminBlogEditor key="edit" /> },
       { path: 'blog-categories', element: <AdminBlogCategories /> },
       { path: 'blog-leads',   element: <AdminBlogLeads /> },
+      { path: 'blog-comments', element: <AdminBlogComments /> },
     ],
   },
 ]);

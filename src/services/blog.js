@@ -1,11 +1,13 @@
 import {
   collection, query, where, limit, getDocs, getDoc, doc,
-  addDoc, updateDoc, deleteDoc, serverTimestamp, writeBatch,
+  addDoc, updateDoc, deleteDoc, setDoc, serverTimestamp, writeBatch, increment,
 } from 'firebase/firestore';
 import { db } from '../firebase/config';
+import { deleteCommentsForPost } from './comments';
 
 const COL = 'blogs';
 const CAT_COL = 'blog_categories';
+const VIEWS_COL = 'blog_views'; // blog_views/{postId} = { count, lastViewedAt }
 export const DEFAULT_AUTHOR = 'Ashoka IAS Academy';
 
 /* ── Helpers ── */
@@ -91,7 +93,41 @@ export async function savePost(id, data, { firstPublish = false } = {}) {
   return ref.id;
 }
 
-export const deletePost = (id) => deleteDoc(doc(db, COL, id));
+export async function deletePost(id) {
+  await deleteDoc(doc(db, COL, id));
+  await deleteDoc(doc(db, VIEWS_COL, id)).catch(() => {});
+  await deleteCommentsForPost(id).catch(() => {});
+}
+
+/* ── View counter ──
+   One view per browser per post every 24 hours, so refreshes don't inflate it. */
+const VIEW_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+export async function recordView(postId) {
+  const key = `blog_viewed_${postId}`;
+  try {
+    const last = Number(localStorage.getItem(key) || 0);
+    if (Date.now() - last < VIEW_WINDOW_MS) return;
+    localStorage.setItem(key, String(Date.now()));
+  } catch {
+    /* storage blocked (private mode) — still count */
+  }
+  try {
+    await setDoc(
+      doc(db, VIEWS_COL, postId),
+      { count: increment(1), lastViewedAt: serverTimestamp() },
+      { merge: true }
+    );
+  } catch (err) {
+    console.warn('Could not record blog view:', err);
+  }
+}
+
+/** Admin: { [postId]: viewCount } */
+export async function getViewCounts() {
+  const snap = await getDocs(collection(db, VIEWS_COL));
+  return Object.fromEntries(snap.docs.map((d) => [d.id, d.data().count || 0]));
+}
 
 /* ── Category master (admin) ──
    Posts store the category NAME, so renaming a category also updates its posts. */

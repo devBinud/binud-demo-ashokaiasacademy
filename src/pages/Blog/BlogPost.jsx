@@ -1,17 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import SEO from '../../components/common/SEO';
-import PageHeader from '../../components/common/PageHeader';
 import Loader from '../../components/ui/Loader';
 import SOCIAL_LINKS from '../../components/layout/socialLinks';
 import { useAuth } from '../../context/AuthContext';
 import { BLOG_LIVE, SITE_URL, WHATSAPP_NUMBER } from '../../config';
-import { getPostBySlug, getPublishedPosts, formatDate, postTime, slugify } from '../../services/blog';
+import { getPostBySlug, getPublishedPosts, formatDate, postTime, slugify, recordView } from '../../services/blog';
 import { cldUrl } from '../../services/cloudinary';
 import NotFound from '../NotFound/NotFound';
 import BlogCard from './BlogCard';
 import BlogLeadCard from './BlogLeadCard';
-import { AdminPreviewNote } from './Blog';
+import BlogComments from './BlogComments';
+import { AdminPreviewNote, BlogBanner } from './Blog';
 import renderInline, { plainText, SAFE_HREF, isExternal } from './inline';
 import BlogToc, { useActiveHeading } from './BlogToc';
 import './Blog.css';
@@ -168,7 +168,7 @@ export default function BlogPost() {
   const canView = BLOG_LIVE || isAdmin;
 
   const [post, setPost] = useState(undefined); // undefined = loading, null = not found
-  const [others, setOthers] = useState([]);
+  const [allPosts, setAllPosts] = useState([]); // every published post (for related + categories)
   const headings = getHeadings(post?.content);
   const [activeHeading, setActiveHeading] = useActiveHeading(headings);
 
@@ -182,11 +182,17 @@ export default function BlogPost() {
       .catch((err) => { console.error(err); if (alive) setPost(null); });
 
     getPublishedPosts()
-      .then((list) => alive && setOthers(list.filter((p) => p.slug !== slug)))
+      .then((list) => alive && setAllPosts(list))
       .catch(() => {});
 
     return () => { alive = false; };
   }, [slug, canView, isAdmin]);
+
+  // Count a visitor view: published posts only, never the admin (wait until auth has resolved)
+  const viewPostId = post?.status === 'published' ? post.id : null;
+  useEffect(() => {
+    if (viewPostId && user !== undefined && !isAdmin) recordView(viewPostId);
+  }, [viewPostId, user, isAdmin]);
 
   if (!BLOG_LIVE && user === undefined) return <Loader text="Loading..." />;
   if (!canView) return <Navigate to="/blog" replace />;
@@ -199,11 +205,19 @@ export default function BlogPost() {
   const published = formatDate(postTime(post));
   const faqs = post.faqs || [];
 
+  const others = allPosts.filter((p) => p.slug !== post.slug);
+  // Categories with their number of published posts, A–Z
+  const categories = Object.entries(
+    allPosts.reduce((acc, p) => {
+      if (p.category) acc[p.category] = (acc[p.category] || 0) + 1;
+      return acc;
+    }, {})
+  ).sort(([a], [b]) => a.localeCompare(b));
+
   const related = [
     ...others.filter((p) => p.category === post.category),
     ...others.filter((p) => p.category !== post.category),
   ].slice(0, 3);
-  const recent = others.slice(0, 4);
 
   const jsonLd = [
     {
@@ -233,7 +247,7 @@ export default function BlogPost() {
   return (
     <>
       <SEO title={post.title} description={post.excerpt} image={shareImage} type="article" jsonLd={jsonLd} />
-      <PageHeader title="Blog" />
+      <BlogBanner />
 
       <section className="post">
         <div className="container">
@@ -296,10 +310,27 @@ export default function BlogPost() {
                   <Link to="/contact" className="post-btn post-btn--gold">Contact Us</Link>
                 </div>
               </div>
+
+              <BlogComments key={post.id} post={post} />
             </article>
 
             <aside className="post__aside">
               <BlogLeadCard key={post.id} post={post} />
+
+              {categories.length > 0 && (
+                <div className="post-side">
+                  <h3 className="post-side__title">Categories</h3>
+                  <ul className="post-cats">
+                    {categories.map(([name, count]) => (
+                      <li key={name}>
+                        <Link to={`/blog?category=${encodeURIComponent(name)}`} className="post-cats__link">
+                          {name} ({count})
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               <div className="post-side">
                 <h3 className="post-side__title">Follow Ashoka IAS</h3>
@@ -311,27 +342,6 @@ export default function BlogPost() {
                   ))}
                 </div>
               </div>
-
-              {recent.length > 0 && (
-                <div className="post-side">
-                  <h3 className="post-side__title">Recent articles</h3>
-                  <ul className="post-recent">
-                    {recent.map((p) => (
-                      <li key={p.id}>
-                        <Link to={`/blog/${p.slug}`} className="post-recent__link">
-                          {p.image?.url && (
-                            <img src={cldUrl(p.image.url, 'c_fill,w_160,h_110')} alt="" width="80" height="55" loading="lazy" />
-                          )}
-                          <span>
-                            <strong>{p.title}</strong>
-                            <small>{p.readTime} min read</small>
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
             </aside>
           </div>
 
@@ -339,7 +349,7 @@ export default function BlogPost() {
             <div className="post__related">
               <h2 className="post__related-title">Related articles</h2>
               <div className="blog__grid">
-                {related.map((p) => <BlogCard key={p.id} post={p} />)}
+                {related.map((p) => <BlogCard key={p.id} post={p} compact />)}
               </div>
             </div>
           )}
