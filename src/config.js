@@ -34,7 +34,7 @@ export const WHATSAPP_NUMBER = '918822823003';
  * While false, visitors see "This page is under construction." on /blog,
  * but a signed-in admin can still preview everything.
  */
-export const BLOG_LIVE = false;
+export const BLOG_LIVE = true;
 
 /**
  * CLOUDINARY — blog images are uploaded straight from the admin panel.
